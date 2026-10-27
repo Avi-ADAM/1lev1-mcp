@@ -1,6 +1,6 @@
 {
   "name": "1lev1-mcp",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Connect 1lev1 consent-based partnerships to your AI agent: briefings, equity-bearing mission timers, planning, conversations, concierge and a full rikma storefront over MCP",
   "type": "module",
   "bin": {
