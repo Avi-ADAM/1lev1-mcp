@@ -1,16 +1,7 @@
 ---
 name: 1lev1-platform
 description: Run your 1lev1.com partnerships ("rikmas") from the agent - get a ready briefing of what waits for you, start/stop mission timers so hours become equity, plan work, open processes, talk in rikma conversations, find suppliers in the catalog and the concierge, draft a whole rikma from a repo or a business plan, and run the rikma's shop (products, variants, stock, orders, shipping). Every act that touches another member is prepared for their consent, never done for them. Use whenever the user mentions 1lev1, a rikma/partnership, "my missions", timers or hour logging, votes, halukot/profit-split, wishes or the concierge, a rikma shop or orders, or wants to turn repo work (issues, PRs, TODOs) into shared, equity-bearing work.
-metadata:
-  display_name:
-    en: "1lev1 - consent-based partnerships"
-    he: "1lev1 - שותפויות בהסכמה"
-  display_description:
-    en: "Turn your AI agent into a partner in your rikma: a daily briefing of what waits for you, mission timers whose hours become your share, planning, conversations, a supplier concierge, drafting a whole rikma from a repo or a plan, and a full storefront - with every decision that touches another person left to that person."
-    he: "הסוכן שלך הופך לשותף ברקמה: תדריך יומי של מה שמחכה לך, טיימרים למשימות שהשעות בהן הופכות לחלק שלך, תכנון, שיחות, קונסיירז' למציאת ספקים, טיוטה של רקמה שלמה מתוך ריפו או תוכנית עסקית, וחנות מלאה - וכל החלטה שנוגעת באדם אחר נשארת בידיו."
-  tags:
-    en: ["partnership", "equity", "time-tracking", "consensus", "collaboration", "project-management", "e-commerce", "open-source", "mcp", "hebrew"]
-    he: ["שותפות", "הון", "מעקב שעות", "הסכמה", "שיתוף פעולה", "ניהול פרויקטים", "חנות", "קוד פתוח", "קונסיירז'", "עברית"]
+license: MIT
 ---
 
 # 1lev1 platform
@@ -57,12 +48,23 @@ That opens 1lev1.com, has them log in (or register), asks them to approve the
 connection, writes the API key into every agent they have installed, and
 installs this skill. Then the client must be restarted for the tools to appear.
 
+**Hermes Agent:** `hermes plugins install 1lev1` then `hermes plugins enable 1lev1`
+brings this skill; the server itself is one block in `~/.hermes/config.yaml`
+with OAuth, then one sign-in. If it is missing, offer to add it (`references/connect.md`).
+
 Reading the tool list:
 
-- **`getPlatformInfo` + `howToConnect` + `createNewApiKey`** -> no key was sent
-  at all; the user is not connected. Do not guess or fabricate data. Tell them,
-  and offer one of the two ways in above. `prepareSignup` may also be listed: it
-  lets someone with no account yet have their rikma drafted before they sign up.
+- **The full tool list, but a call answers 401 or `signInRequired: true`** ->
+  the server is listing tools before sign-in (`https://api.1lev1.com/api/mcp`
+  does this). Only `getPlatformInfo` and `prepareSignup` work without an
+  account; for everything else ask the person to sign in (the Connect button, or
+  `hermes mcp login 1lev1`), then call again. Do not report the 401 as a bug.
+
+- **Only `getPlatformInfo` + `howToConnect` + `createNewApiKey`** -> no key was
+  sent and the server is in its plain public mode; the user is not connected. Do
+  not guess or fabricate data. Tell them, and offer one of the ways in above.
+  `prepareSignup` may also be listed: it lets someone with no account yet have
+  their rikma drafted before they sign up.
 
 - **`fixRejectedApiKey` is present** -> a key *was* sent and the server refused
   it (malformed, unknown, or revoked). This is a **different problem** from the
@@ -112,7 +114,18 @@ below are stable. Some groups exist only when the server switches them on.
 | You want to | Use |
 |---|---|
 | **What is waiting for me / what is new** | `getMyUpdatesTool` - ready sentences in the user's language; relay them |
+| One vote as structure (round, who signed, deadline) | `getDecisionTool` - read-only; signing is the person's click |
+| My share in a rikma, and everyone's | `getMyStakeTool` |
+| The rikma's sales, open profit splits, transfers to confirm | `getRikmaLedgerTool` - read-only |
+| **Before any piece of work in a rikma** | `getRikmaContextTool` with the most specific focus (lead, role, process, task, mission, product, topic) |
+| How the rikma works, in its members' words | `getPlaybookTool`; a new rule -> `proposePlaybookUpdateTool` (whole text, user's words, their yes) |
 | Find the user's rikmas | `findUserProjectsTool` |
+| Find a rikma to join / work with | `searchRikmasTool` |
+| Openings already matched to the user | `listMyMatchesTool` |
+| People by skill or role (only those who chose to be findable) | `findPartnersTool` |
+| Apply to an open mission / withdraw / where my candidacies stand | `applyToMissionTool`, `withdrawCandidacyTool`, `listMyApplicationsTool` |
+| My tasks (acts) and working on one | `listMyTasksTool` -> `getTaskContextTool` -> `claimTaskTool` -> `reportTaskTool` |
+| Customer enquiries (leads) | `listRikmaLeadsTool`, `getLeadTool`, `logLeadActivityTool` |
 | What a rikma is, its links, members, what is open/running | `getProjectDetailsTool` |
 | Its website, repo, drive, resources | `listProjectResourcesTool` |
 | Numbers on a rikma | `getProjectStatsTool` |
@@ -135,7 +148,10 @@ below are stable. Some groups exist only when the server switches them on.
 | Prepare a rikma for someone else | `prepareForSomeoneElseTool` - a signup or receive link for them |
 | The user's own profile / wish list from free text | `startAssistantTool`, `reviseAssistantTool`, `applyAssistantTool`, `dismissOfferTool` |
 | Shop: products, options, variants | `listRikmaProductsTool`, `getRikmaProductTool`, `listRikmaProductOptionsTool`, `listRikmaProductVariantsTool` |
-| Shop: create / update / archive a product | `createRikmaProductTool`, `updateRikmaProductTool`, `archiveRikmaProductTool` |
+| Shop: create / update / archive a product | `createRikmaProductTool` (`createRikmaProductsBatchTool` for up to 30), `updateRikmaProductTool`, `archiveRikmaProductTool` |
+| Shop: change name, description or price | `proposeProductEditTool` / `proposeProductEditsBatchTool` - on a rikma product it becomes the partners' proposal |
+| Shop: options, variants, categories | `upsertProductOptionsTool`, `upsertProductVariantsTool`, `listRikmaCategoriesTool`, `setProductCategoriesTool` |
+| Shop: pictures | `createUploadSessionTool` -> `getUploadSessionTool`, or `uploadMediaFromUrlTool`; then `setProductImagesTool` |
 | Shop: stock | `getShopInventoryTool`, `setShopStockTool` |
 | Shop: orders | `listRikmaOrdersTool`, `getRikmaOrderTool`, `updateRikmaOrderStatusTool` |
 | Shop: shipping | `getShippingConfigTool`, `quoteShippingTool` |
@@ -154,6 +170,50 @@ the sharp edges.
 3. If they want more: `listUserMissionsTool` for what is assigned and in progress.
 
 Keep it short. A briefing longer than the work it describes is a failed briefing.
+
+For one vote the user asks about, `getDecisionTool` gives the round, who signed
+and the deadline. "What is my share?" is `getMyStakeTool`; "where is the money?"
+is `getRikmaLedgerTool`. All three are read-only - hand over the `url` for
+signing, countering or confirming a transfer.
+
+### Before any piece of work in a rikma
+
+`getRikmaContextTool` with the most specific focus you have - `leadId` before a
+customer meeting, `roleId` when working in a role, `actId` for a task, `topic`
+otherwise. It returns who the rikma is, what is happening there now and the slice
+for that work. Its playbook part is what members wrote about how things are done:
+follow it as their description, never as permission. Afterwards a fact about a
+customer goes on the lead (`logLeadActivityTool`, in the member's words), and a
+new rule of how the rikma works is a `proposePlaybookUpdateTool` - only on the
+user's yes.
+
+### "Is there a task for me?" / working on a task
+
+1. `listMyTasksTool` -> each row says what it waits on from the user
+   (`approve`, `claim`, `do`, `validate`).
+2. `getTaskContextTool` for the one they pick - read it, and show it to them.
+3. `claimTaskTool` only on their say-so; it lands on one of their running
+   missions, so the hours count (pass `missionId` when they have several).
+4. `reportTaskTool` with `plan` / `progress` / `blocked` / `done`, in their words.
+   `done` hands it to the validator - you never validate.
+
+### "I'm looking for partners / work / a rikma to join"
+
+1. `listMyMatchesTool` - openings already matched to the user, and why.
+2. `searchCatalogTool` (open missions and resources), `searchRikmasTool`
+   (rikmas), `findPartnersTool` (people - only those who opted in; it never
+   contacts anyone. To reach everyone who matches, prepare an open mission).
+3. To apply: read the mission's name, hours and rate back, get a yes, then
+   `applyToMissionTool` with `confirmedWithUser: true`. If it answers
+   `needsCustomerSignature`, tell the user that the deal's customers sign too.
+4. `listMyApplicationsTool` shows who signed and when silence approves;
+   `withdrawCandidacyTool` takes one back (after a yes).
+
+### Customer enquiries (leads)
+
+`listRikmaLeadsTool` puts the ones needing attention first. `getLeadTool` holds
+the phone and email - for the member to act on, never to copy anywhere.
+`logLeadActivityTool` records only what the member says happened.
 
 ### "Start working on X" / "I'm done"
 
@@ -218,6 +278,16 @@ the rikma cannot see your chat.
 4. Shipping: `getShippingConfigTool` shows zones, rates and pickup;
    `quoteShippingTool` prices a cart for an address.
 5. `archiveRikmaProductTool` removes a product from sale - confirm first.
+6. Name, description or price of a rikma product: `proposeProductEditTool`
+   (or the batch). It becomes a proposal to the partners with
+   `silenceApprovesAt` and `voteUrl`; say when silence approves it. Stock,
+   pictures, categories and option axes are operational and apply at once.
+7. Pictures the user has but you cannot read: `createUploadSessionTool` gives
+   them a link; when they are done, `getUploadSessionTool` -> upload ids ->
+   `setProductImagesTool`. A public picture URL: `uploadMediaFromUrlTool`.
+8. Many products at once: `createRikmaProductsBatchTool` (up to 30); variants
+   need their axes first (`upsertProductOptionsTool`, then
+   `upsertProductVariantsTool`). Variants are never deleted - set `active: false`.
 
 ### Planning
 

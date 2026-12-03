@@ -1,0 +1,18 @@
+{
+  "author": "Avi-ADAM",
+  "version": "2.0.1",
+  "category": "productivity",
+  "tags": {
+    "he": ["שותפות", "הון", "מעקב שעות", "הסכמה", "שיתוף פעולה", "ניהול פרויקטים", "חנות", "קוד פתוח", "קונסיירז'", "עברית"],
+    "en": ["partnership", "equity", "time-tracking", "consensus", "collaboration", "project-management", "e-commerce", "open-source", "concierge", "hebrew"]
+  },
+  "display_name": {
+    "he": "1lev1 - שותפויות בהסכמה",
+    "en": "1lev1 - consent-based partnerships"
+  },
+  "display_description": {
+    "he": "הסוכן שלך הופך לשותף ברקמה: תדריך יומי של מה שמחכה לך, טיימרים למשימות שהשעות בהן הופכות לחלק שלך, תכנון, שיחות, קונסיירז' למציאת ספקים, טיוטה של רקמה שלמה מתוך ריפו או תוכנית עסקית, וחנות מלאה - וכל החלטה שנוגעת באדם אחר נשארת בידיו.",
+    "en": "Turn your AI agent into a partner in your rikma: a daily briefing of what waits for you, mission timers whose hours become your share, planning, conversations, a supplier concierge, drafting a whole rikma from a repo or a plan, and a full storefront - with every decision that touches another person left to that person."
+  },
+  "supported_agents": ["claude-code", "claude-desktop", "cursor", "github-copilot", "codex", "gemini-cli", "hermes-agent"]
+}

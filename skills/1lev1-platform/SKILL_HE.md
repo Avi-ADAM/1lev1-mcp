@@ -1,16 +1,7 @@
 ---
 name: 1lev1-platform
 description: ניהול השותפויות שלך ב-1lev1.com ("רקמות") מתוך הסוכן - תדריך מוכן של מה שמחכה לך, הפעלה ועצירה של טיימרים למשימות כך שהשעות הופכות לחלק שלך, תכנון עבודה, פתיחת תהליכים, שיחות ברקמה, מציאת ספקים בקטלוג ובקונסיירז', טיוטה של רקמה שלמה מתוך ריפו או תוכנית עסקית, וניהול החנות של הרקמה (מוצרים, וריאציות, מלאי, הזמנות, משלוחים). כל פעולה שנוגעת בחבר אחר מוכנה לאישורו - אף פעם לא נעשית במקומו. להשתמש בכל פעם שהמשתמש מזכיר את 1lev1, רקמה או שותפות, "המשימות שלי", טיימרים או רישום שעות, הצבעות, חלוקות רווח, רצונות או הקונסיירז', חנות או הזמנות של רקמה, או רוצה להפוך עבודה בריפו (issues, PRs, TODOs) לעבודה משותפת שמזכה בחלק.
-metadata:
-  display_name:
-    en: "1lev1 - consent-based partnerships"
-    he: "1lev1 - שותפויות בהסכמה"
-  display_description:
-    en: "Turn your AI agent into a partner in your rikma: a daily briefing of what waits for you, mission timers whose hours become your share, planning, conversations, a supplier concierge, drafting a whole rikma from a repo or a plan, and a full storefront - with every decision that touches another person left to that person."
-    he: "הסוכן שלך הופך לשותף ברקמה: תדריך יומי של מה שמחכה לך, טיימרים למשימות שהשעות בהן הופכות לחלק שלך, תכנון, שיחות, קונסיירז' למציאת ספקים, טיוטה של רקמה שלמה מתוך ריפו או תוכנית עסקית, וחנות מלאה - וכל החלטה שנוגעת באדם אחר נשארת בידיו."
-  tags:
-    en: ["partnership", "equity", "time-tracking", "consensus", "collaboration", "project-management", "e-commerce", "open-source", "mcp", "hebrew"]
-    he: ["שותפות", "הון", "מעקב שעות", "הסכמה", "שיתוף פעולה", "ניהול פרויקטים", "חנות", "קוד פתוח", "קונסיירז'", "עברית"]
+license: MIT
 ---
 
 # פלטפורמת 1lev1
@@ -53,11 +44,20 @@ npx 1lev1-mcp
 כותבת את מפתח ה-API לכל סוכן שמותקן אצל המשתמש, ומתקינה את הסקיל הזה. אחר כך
 צריך להפעיל מחדש את הלקוח כדי שהכלים יופיעו.
 
+**Hermes Agent:** `hermes plugins install 1lev1` ואז `hermes plugins enable 1lev1`
+מביאים את הסקיל הזה; השרת עצמו הוא בלוק אחד ב-`~/.hermes/config.yaml` עם
+OAuth, ואחריו התחברות אחת. אם הוא חסר, להציע להוסיף אותו (`references/connect.md`).
+
 איך לקרוא את רשימת הכלים:
 
-- **`getPlatformInfo` + `howToConnect` + `createNewApiKey`** -> לא נשלח מפתח
-  בכלל; המשתמש לא מחובר. לא לנחש ולא להמציא נתונים. לומר לו, ולהציע אחת משתי
-  הדרכים למעלה. ייתכן שיופיע גם `prepareSignup`: הוא מאפשר למי שעוד אין לו חשבון
+- **כל הכלים מופיעים, אבל קריאה עונה 401 או `signInRequired: true`** -> השרת
+  מציג את הכלים לפני ההתחברות (`https://api.1lev1.com/api/mcp` עובד כך). בלי
+  חשבון עובדים רק `getPlatformInfo` ו-`prepareSignup`; לכל השאר לבקש מהאדם
+  להתחבר (כפתור Connect, או `hermes mcp login 1lev1`) ולקרוא שוב. זה לא באג.
+
+- **רק `getPlatformInfo` + `howToConnect` + `createNewApiKey`** -> לא נשלח מפתח
+  והשרת במצב הציבורי הפשוט; המשתמש לא מחובר. לא לנחש ולא להמציא נתונים. לומר
+  לו, ולהציע אחת מהדרכים למעלה. ייתכן שיופיע גם `prepareSignup`: הוא מאפשר למי שעוד אין לו חשבון
   לקבל טיוטה של הרקמה שלו לפני שהוא נרשם.
 
 - **`fixRejectedApiKey` מופיע** -> מפתח *נשלח*, והשרת דחה אותו (פגום, לא מוכר
@@ -101,7 +101,18 @@ npx 1lev1-mcp
 | רוצים | משתמשים ב- |
 |---|---|
 | **מה מחכה לי / מה חדש** | `getMyUpdatesTool` - משפטים מוכנים בשפת המשתמש; להעביר אותם |
+| הצבעה אחת כמבנה (סבב, מי חתם, מועד) | `getDecisionTool` - קריאה בלבד; החתימה היא הלחיצה של האדם |
+| החלק שלי ברקמה, ושל כולם | `getMyStakeTool` |
+| המכירות, החלוקות הפתוחות וההעברות לאישור | `getRikmaLedgerTool` - קריאה בלבד |
+| **לפני כל עבודה ברקמה** | `getRikmaContextTool` עם המיקוד המדויק ביותר (ליד, תפקיד, תהליך, מטלה, משימה, מוצר, נושא) |
+| איך הרקמה עובדת, במילים של החברים | `getPlaybookTool`; כלל חדש -> `proposePlaybookUpdateTool` (הטקסט המלא, במילים של המשתמש, אחרי ה"כן" שלו) |
 | למצוא את הרקמות של המשתמש | `findUserProjectsTool` |
+| למצוא רקמה להצטרף אליה / לעבוד איתה | `searchRikmasTool` |
+| הזדמנויות שכבר הותאמו למשתמש | `listMyMatchesTool` |
+| אנשים לפי כישור או תפקיד (רק מי שבחר להימצא) | `findPartnersTool` |
+| להגיש מועמדות / לחזור בי / איפה המועמדויות שלי עומדות | `applyToMissionTool`, `withdrawCandidacyTool`, `listMyApplicationsTool` |
+| המטלות שלי ועבודה על אחת | `listMyTasksTool` -> `getTaskContextTool` -> `claimTaskTool` -> `reportTaskTool` |
+| פניות של לקוחות (לידים) | `listRikmaLeadsTool`, `getLeadTool`, `logLeadActivityTool` |
 | מה הרקמה, הקישורים שלה, החברים, מה פתוח ומה רץ | `getProjectDetailsTool` |
 | האתר, הריפו, הדרייב, המשאבים | `listProjectResourcesTool` |
 | מספרים על הרקמה | `getProjectStatsTool` |
@@ -124,7 +135,10 @@ npx 1lev1-mcp
 | להכין רקמה עבור מישהו אחר | `prepareForSomeoneElseTool` - קישור הרשמה או קבלה עבורו |
 | הפרופיל או רשימת הרצונות של המשתמש מטקסט חופשי | `startAssistantTool`, `reviseAssistantTool`, `applyAssistantTool`, `dismissOfferTool` |
 | חנות: מוצרים, אפשרויות, וריאציות | `listRikmaProductsTool`, `getRikmaProductTool`, `listRikmaProductOptionsTool`, `listRikmaProductVariantsTool` |
-| חנות: יצירה / עדכון / העברה לארכיון של מוצר | `createRikmaProductTool`, `updateRikmaProductTool`, `archiveRikmaProductTool` |
+| חנות: יצירה / עדכון / העברה לארכיון של מוצר | `createRikmaProductTool` (`createRikmaProductsBatchTool` עד 30), `updateRikmaProductTool`, `archiveRikmaProductTool` |
+| חנות: שינוי שם, תיאור או מחיר | `proposeProductEditTool` / `proposeProductEditsBatchTool` - במוצר של רקמה זה הופך להצעה לשותפים |
+| חנות: אפשרויות, וריאציות, קטגוריות | `upsertProductOptionsTool`, `upsertProductVariantsTool`, `listRikmaCategoriesTool`, `setProductCategoriesTool` |
+| חנות: תמונות | `createUploadSessionTool` -> `getUploadSessionTool`, או `uploadMediaFromUrlTool`; ואז `setProductImagesTool` |
 | חנות: מלאי | `getShopInventoryTool`, `setShopStockTool` |
 | חנות: הזמנות | `listRikmaOrdersTool`, `getRikmaOrderTool`, `updateRikmaOrderStatusTool` |
 | חנות: משלוחים | `getShippingConfigTool`, `quoteShippingTool` |
@@ -142,6 +156,48 @@ npx 1lev1-mcp
 3. אם רוצים עוד: `listUserMissionsTool` למה שמוקצה ומה שבתהליך.
 
 לשמור על קיצור. תדריך ארוך יותר מהעבודה שהוא מתאר הוא תדריך שנכשל.
+
+על הצבעה אחת שהמשתמש שואל עליה, `getDecisionTool` נותן את הסבב, מי חתם ומה
+המועד. "מה החלק שלי?" הוא `getMyStakeTool`; "איפה הכסף?" הוא
+`getRikmaLedgerTool`. שלושתם קריאה בלבד - לחתימה, להצעה נגדית או לאישור העברה
+מוסרים את ה-`url`.
+
+### לפני כל עבודה ברקמה
+
+`getRikmaContextTool` עם המיקוד המדויק ביותר שיש - `leadId` לפני פגישה עם
+לקוח, `roleId` כשעובדים בתפקיד, `actId` למטלה, ואחרת `topic`. הוא מחזיר מי
+הרקמה, מה קורה בה עכשיו ואת הפרוסה של העבודה הזו. חלק ה-playbook שבו הוא מה
+שהחברים כתבו על איך עושים דברים: לפעול לפיו כתיאור שלהם, לא כהרשאה. אחר כך
+עובדה על לקוח נרשמת על הליד (`logLeadActivityTool`, במילים של החבר), וכלל חדש
+של איך הרקמה עובדת הוא `proposePlaybookUpdateTool` - רק אחרי "כן" של המשתמש.
+
+### "יש מטלה בשבילי?" / עבודה על מטלה
+
+1. `listMyTasksTool` -> כל שורה אומרת מה היא מחכה לו מהמשתמש (`approve`,
+   `claim`, `do`, `validate`).
+2. `getTaskContextTool` לזו שהוא בוחר - לקרוא, ולהראות לו.
+3. `claimTaskTool` רק כשהוא אומר; היא נכנסת לאחת המשימות הרצות שלו, כך שהשעות
+   נספרות (להעביר `missionId` כשיש לו כמה).
+4. `reportTaskTool` עם `plan` / `progress` / `blocked` / `done`, במילים שלו.
+   `done` מעביר אותה למאשר - אתה אף פעם לא מאשר.
+
+### "אני מחפש שותפים / עבודה / רקמה להצטרף אליה"
+
+1. `listMyMatchesTool` - הזדמנויות שכבר הותאמו למשתמש, ולמה.
+2. `searchCatalogTool` (משימות ומשאבים פתוחים), `searchRikmasTool` (רקמות),
+   `findPartnersTool` (אנשים - רק מי שבחר בכך; הוא לא פונה לאף אחד. כדי להגיע
+   לכל המתאימים, מכינים משימה פתוחה).
+3. כדי להגיש מועמדות: לקרוא בקול את שם המשימה, השעות והתעריף, לקבל "כן", ואז
+   `applyToMissionTool` עם `confirmedWithUser: true`. אם הוא עונה
+   `needsCustomerSignature`, לומר למשתמש שגם הלקוחות של העסקה חותמים.
+4. `listMyApplicationsTool` מראה מי חתם ומתי השתיקה מאשרת;
+   `withdrawCandidacyTool` מבטל מועמדות (אחרי "כן").
+
+### פניות של לקוחות (לידים)
+
+`listRikmaLeadsTool` שם בראש את מה שצריך תשומת לב. ב-`getLeadTool` יש טלפון
+ומייל - כדי שהחבר יפעל, אף פעם לא להעתיק אותם לשום מקום. `logLeadActivityTool`
+רושם רק את מה שהחבר אומר שקרה.
 
 ### "מתחיל לעבוד על X" / "סיימתי"
 
@@ -202,6 +258,16 @@ npx 1lev1-mcp
 4. משלוחים: `getShippingConfigTool` מציג אזורים, תעריפים ואיסוף עצמי;
    `quoteShippingTool` מתמחר עגלה לכתובת.
 5. `archiveRikmaProductTool` מוריד מוצר מהמכירה - לאשר קודם.
+6. שם, תיאור או מחיר של מוצר של רקמה: `proposeProductEditTool` (או גרסת
+   ה-batch). זה הופך להצעה לשותפים עם `silenceApprovesAt` ו-`voteUrl`; לומר
+   מתי השתיקה מאשרת. מלאי, תמונות, קטגוריות וצירי אפשרויות הם תפעוליים ונכנסים
+   מיד.
+7. תמונות שיש למשתמש ואתה לא יכול לקרוא: `createUploadSessionTool` נותן לו
+   קישור; כשהוא מסיים, `getUploadSessionTool` -> מזהי העלאה ->
+   `setProductImagesTool`. תמונה בכתובת ציבורית: `uploadMediaFromUrlTool`.
+8. הרבה מוצרים בבת אחת: `createRikmaProductsBatchTool` (עד 30); וריאציות
+   צריכות קודם את הצירים שלהן (`upsertProductOptionsTool`, ואז
+   `upsertProductVariantsTool`). וריאציות לא נמחקות - `active: false`.
 
 ### תכנון
 

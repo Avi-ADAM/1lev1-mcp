@@ -9,6 +9,11 @@ On claude.ai or the Claude app you don't need this CLI at all: add a custom
 connector with the URL `https://api.1lev1.com/api/mcp` and sign in when Claude
 asks.
 
+**Agent Skill:** this repo also ships an [Agent Skill](https://agentskills.io) at
+[`skills/1lev1-platform/`](skills/1lev1-platform/SKILL.md) (`SKILL.md`, Hebrew
+`SKILL_HE.md`, `metadata.json`, `references/`). Install it alone with
+`gh skill install Avi-ADAM/1lev1-mcp 1lev1-platform`.
+
 ## What your agent can do
 
 - 📬 **"What's waiting for me?"** - a ready briefing in your language of every

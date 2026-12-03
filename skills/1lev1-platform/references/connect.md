@@ -27,6 +27,37 @@ then add to `.mcp.json`:
 }
 ```
 
+## Hermes Agent
+
+The catalog plugin brings this skill only - it ships no server entry, so there is
+never a second, unauthenticated copy of the server beside the one the person
+signs in with:
+
+```bash
+hermes plugins install 1lev1
+hermes plugins enable 1lev1
+```
+
+Then add the server to `~/.hermes/config.yaml` with OAuth (you may offer to
+write it for them). Hermes discovers our authorization server, registers
+itself and keeps the token in `~/.hermes/mcp-tokens/`:
+
+```yaml
+mcp_servers:
+  1lev1:
+    url: "https://api.1lev1.com/api/mcp"
+    auth: oauth
+```
+
+```bash
+hermes mcp login 1lev1
+```
+
+Then `/reload mcp` in chat. The tools appear as `mcp_1lev1_<tool>`. Without a
+browser (a server, cron), use an API key instead of OAuth:
+`headers: { Authorization: "Bearer ${ONELEV1_API_KEY}" }`, with the variable set in
+Hermes's environment - never the key itself in the YAML.
+
 ## Key facts
 
 - Keys look like `1lev1_<base36 user id>_<48 hex chars>`. The user id is encoded
