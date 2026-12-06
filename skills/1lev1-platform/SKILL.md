@@ -47,7 +47,7 @@ the active profile's `config.yaml`, then `hermes mcp login 1lev1` - see
 not Hermes:**
 
 ```bash
-npx 1lev1-mcp@2.1.0
+npx 1lev1-mcp@2.1.1
 ```
 
 That opens 1lev1.com, has them log in (or register), asks them to approve the

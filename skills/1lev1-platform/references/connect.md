@@ -6,7 +6,7 @@ For Claude Code, Cursor, Windsurf, VS Code and Claude Desktop. **Hermes does not
 use this installer** - see the Hermes section below.
 
 ```bash
-npx 1lev1-mcp@2.1.0
+npx 1lev1-mcp@2.1.1
 ```
 
 The CLI opens `https://1lev1.com/mcp-connect?callback=http://localhost:<port>`.
@@ -87,7 +87,7 @@ Hermes's environment - never the key itself in the YAML.
 **Only `getPlatformInfo`, `howToConnect` and `createNewApiKey` are listed.**
 No `Authorization` header reached the server — the client is genuinely
 unconfigured. In Hermes, add the `mcp_servers` block and run
-`hermes mcp login 1lev1`. In other clients, `npx 1lev1-mcp@2.1.0` is the right answer.
+`hermes mcp login 1lev1`. In other clients, `npx 1lev1-mcp@2.1.1` is the right answer.
 
 **`fixRejectedApiKey` is listed.**
 A key *was* sent and the server refused it. This is **not** the unconfigured
@@ -122,7 +122,7 @@ Work in this order instead:
    stale ones, keeping exactly one. If they ask you to do it, edit only a file
    they have confirmed by name, and only the `1lev1` entry in it.
 2. Only then reconnect: in Hermes `hermes mcp login 1lev1`; elsewhere
-   `npx 1lev1-mcp@2.1.0`. Then restart the client.
+   `npx 1lev1-mcp@2.1.1`. Then restart the client.
 3. If the key lived in a tracked file, revoke it at Settings → API keys and keep
    the replacement in the user-level config only.
 
