@@ -1,6 +1,6 @@
 ---
 name: 1lev1-platform
-description: Run your 1lev1.com partnerships ("rikmas") from the agent - get a ready briefing of what waits for you, start/stop mission timers so hours become equity, plan work, open processes, talk in rikma conversations, find suppliers in the catalog and the concierge, draft a whole rikma from a repo or a business plan, and run the rikma's shop (products, variants, stock, orders, shipping). Every act that touches another member is prepared for their consent, never done for them. Use whenever the user mentions 1lev1, a rikma/partnership, "my missions", timers or hour logging, votes, halukot/profit-split, wishes or the concierge, a rikma shop or orders, or wants to turn repo work (issues, PRs, TODOs) into shared, equity-bearing work.
+description: Run your 1lev1.com partnerships ("rikmas") from the agent - get a ready briefing of what waits for you, start/stop mission timers so hours become equity, plan work, open processes, talk in rikma conversations, find suppliers in the catalog and the concierge, draft a whole rikma from a repo or a business plan, and run the rikma's shop (products, variants, stock, orders, shipping). Every act that touches another member is prepared for their consent, never done for them. Use only when the user names 1lev1 itself: 1lev1 or 1lev1.com, a rikma or rikmas (רקמה), halukot, the 1lev1 concierge, or a 1lev1 rikma shop.
 license: MIT
 ---
 
@@ -38,19 +38,23 @@ already listed; the first call that needs an account makes Claude show a
 call goes through. `howToConnect` returns a link that opens the add-connector
 dialog already filled in.
 
-**Claude Code, Cursor, Windsurf, VS Code, Claude Desktop:**
+**Hermes Agent:** `hermes plugins install 1lev1` then `hermes plugins enable 1lev1`
+brings this skill. The server is one `mcp_servers` block with `auth: oauth` in
+the active profile's `config.yaml`, then `hermes mcp login 1lev1` - see
+`references/connect.md`. Do not run the npx installer for Hermes.
+
+**Other clients only (Claude Code, Cursor, Windsurf, VS Code, Claude Desktop) -
+not Hermes:**
 
 ```bash
-npx 1lev1-mcp
+npx 1lev1-mcp@2.1.0
 ```
 
 That opens 1lev1.com, has them log in (or register), asks them to approve the
-connection, writes the API key into every agent they have installed, and
-installs this skill. Then the client must be restarted for the tools to appear.
-
-**Hermes Agent:** `hermes plugins install 1lev1` then `hermes plugins enable 1lev1`
-brings this skill; the server itself is one block in `~/.hermes/config.yaml`
-with OAuth, then one sign-in. If it is missing, offer to add it (`references/connect.md`).
+connection, and then **writes the API key into the config of every agent it finds
+installed** and installs this skill. Say that to the person before they run it,
+so they choose it knowingly. Then the client must be restarted for the tools to
+appear.
 
 Reading the tool list:
 
@@ -72,9 +76,11 @@ Reading the tool list:
   not open by telling them to re-run the installer: minting a new key while a
   stale entry outranks it changes nothing, and re-approving *revokes* the key
   that entry is still sending - so the loop is stable and each pass leaves the
-  setup worse. Call `fixRejectedApiKey`, then walk the user through **deleting
-  the stale config entries first**. `references/connect.md` lists where they
-  hide and how to prove which key is live.
+  setup worse. Call `fixRejectedApiKey`, then help the user **find the stale
+  config entries and remove them first**: you list each one you find (file and
+  entry), and the user removes it - you edit a file only after the user confirms
+  that file. `references/connect.md` lists where they hide and how to prove
+  which key is live.
 
 - **Mission/timer/project tools are present** -> the user is connected. Every
   call is scoped to the API key's owner; you cannot see or touch anyone else's

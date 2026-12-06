@@ -1,16 +1,20 @@
 # Connecting to 1lev1
 
-## The flow
+## The flow (other clients - not Hermes)
+
+For Claude Code, Cursor, Windsurf, VS Code and Claude Desktop. **Hermes does not
+use this installer** - see the Hermes section below.
 
 ```bash
-npx 1lev1-mcp
+npx 1lev1-mcp@2.1.0
 ```
 
 The CLI opens `https://1lev1.com/mcp-connect?callback=http://localhost:<port>`.
 The user logs in (or registers), sees exactly what they are approving, and hits
 approve. 1lev1 mints an API key and redirects it back to the CLI, which writes
-the MCP server entry into the client config. **The client must be restarted**
-before the authenticated tools appear.
+the MCP server entry, with the API key, into the config of **every agent client
+it finds installed**. Tell the person this before they run it. **The client must
+be restarted** before the authenticated tools appear.
 
 Manual alternative: log in, go to Settings -> API keys, create a key named `MCP`,
 then add to `.mcp.json`:
@@ -29,6 +33,9 @@ then add to `.mcp.json`:
 
 ## Hermes Agent
 
+Hermes connects with OAuth only: the `mcp_servers` block below plus
+`hermes mcp login 1lev1`. Do not run the npx installer for Hermes.
+
 The catalog plugin brings this skill only - it ships no server entry, so there is
 never a second, unauthenticated copy of the server beside the one the person
 signs in with:
@@ -38,9 +45,11 @@ hermes plugins install 1lev1
 hermes plugins enable 1lev1
 ```
 
-Then add the server to `~/.hermes/config.yaml` with OAuth (you may offer to
-write it for them). Hermes discovers our authorization server, registers
-itself and keeps the token in `~/.hermes/mcp-tokens/`:
+Then add the server with OAuth to the active profile's `config.yaml` (each
+Hermes profile has its own; `~/.hermes/config.yaml` is only the default
+profile's). You may offer to write the block - show it and add it once they say
+yes. Hermes discovers our authorization server, registers
+itself and keeps the token in that profile's `mcp-tokens/`:
 
 ```yaml
 mcp_servers:
@@ -77,14 +86,15 @@ Hermes's environment - never the key itself in the YAML.
 
 **Only `getPlatformInfo`, `howToConnect` and `createNewApiKey` are listed.**
 No `Authorization` header reached the server — the client is genuinely
-unconfigured. `npx 1lev1-mcp` is the right answer here.
+unconfigured. In Hermes, add the `mcp_servers` block and run
+`hermes mcp login 1lev1`. In other clients, `npx 1lev1-mcp@2.1.0` is the right answer.
 
 **`fixRejectedApiKey` is listed.**
 A key *was* sent and the server refused it. This is **not** the unconfigured
 case, so do not tell the user to sign up. Call the tool; it names the reason
 (`malformed` / `unknown` / `revoked`) and gives the repair steps.
 
-Do **not** open with "re-run `npx 1lev1-mcp`". That is the advice that turns this
+Do **not** open with "re-run the installer". That is the advice that turns this
 into a loop, for two compounding reasons:
 
 1. The CLI writes the **user-level** config (`~/.claude.json` → `mcpServers`).
@@ -98,14 +108,21 @@ into a loop, for two compounding reasons:
 
 Work in this order instead:
 
-1. **Find every `1lev1` / `1lev1-mcp` entry and delete the stale ones**, leaving
-   exactly one. Look in, highest precedence first:
+1. **Find every `1lev1` / `1lev1-mcp` entry and list them for the user.**
+   These are the user's own config files, some of them other apps': you never
+   delete or rewrite an entry on your own. Look in, highest precedence first:
    - `<project>/.mcp.json` — often committed to the repo
    - `~/.claude.json` → `projects["<abs path>"].mcpServers`
    - `~/.claude.json` → `mcpServers` — the only one the CLI writes
    - `~/.claude/settings.json`, `<project>/.claude/settings.local.json`
    - other clients: `~/.cursor/mcp.json`, Windsurf, VS Code `settings.json`
-2. Only then run `npx 1lev1-mcp`, and restart the client.
+
+   For each entry, show the user the file and the entry (with the key masked -
+   never print it in full) and say which ones look stale. The user removes the
+   stale ones, keeping exactly one. If they ask you to do it, edit only a file
+   they have confirmed by name, and only the `1lev1` entry in it.
+2. Only then reconnect: in Hermes `hermes mcp login 1lev1`; elsewhere
+   `npx 1lev1-mcp@2.1.0`. Then restart the client.
 3. If the key lived in a tracked file, revoke it at Settings → API keys and keep
    the replacement in the user-level config only.
 
