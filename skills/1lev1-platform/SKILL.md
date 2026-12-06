@@ -1,6 +1,6 @@
 ---
 name: 1lev1-platform
-description: Run your 1lev1.com partnerships ("rikmas") from the agent - get a ready briefing of what waits for you, start/stop mission timers so hours become equity, plan work, open processes, talk in rikma conversations, find suppliers in the catalog and the concierge, draft a whole rikma from a repo or a business plan, and run the rikma's shop (products, variants, stock, orders, shipping). Every act that touches another member is prepared for their consent, never done for them. Use only when the user names 1lev1 itself: 1lev1 or 1lev1.com, a rikma or rikmas (רקמה), halukot, the 1lev1 concierge, or a 1lev1 rikma shop.
+description: Run your 1lev1.com partnerships ("rikmas") from the agent - get a ready briefing of what waits for you, start/stop mission timers so hours become equity, plan work, open processes, talk in rikma conversations, find suppliers in the catalog and the concierge, draft a whole rikma from a repo or a business plan, and run the rikma's shop (products, variants, stock, orders, shipping). Every act that touches another member is prepared for their consent, never done for them. Use only when the user names 1lev1 itself: 1lev1 or 1lev1.com, a rikma or rikmas (רקמה), halukot, the 1lev1 concierge, a 1lev1 rikma shop, or Ivory Tower (מגדל השן, 1lev1's inquiry map).
 license: MIT
 ---
 
@@ -166,6 +166,18 @@ below are stable. Some groups exist only when the server switches them on.
 Read `references/tools.md` for what each one writes versus only prepares, and
 the sharp edges.
 
+### Ivory Tower (מגדל השן)
+
+1lev1's site for mapping an inquiry - questions, positions, arguments for and
+against, syntheses, documents answered passage by passage - has its own MCP
+address, `https://api.1lev1.com/api/mcp/tower`, on the same account. Its tools
+(`listSpaces`, `getNode`, `getTree`, `addNode`, `setStance`, `carryToRikma`
+and more) are in `references/tower.md`. Its rule is the opposite of a rikma's:
+**nothing there is decided** - no vote, no clock, stances never counted. Write
+only in the person's name and only what they said; set a stance only when they
+state it; `carryToRikma` (a branch -> an open mission or process in a rikma) only
+on their yes.
+
 ## Recipes
 
 ### "What's new?" / "What is waiting for me?" (daily briefing)
@@ -322,4 +334,6 @@ a draft and route anything the user likes through the prepare-then-approve path.
   consent-write / shared-write) and known sharp edges.
 - `references/connect.md` - connection, API keys, scopes, revocation and
   troubleshooting when tools are missing or return 401.
+- `references/tower.md` - Ivory Tower's tools, its no-decision rule and how to
+  connect to it.
 - Public reference for every tool: https://1lev1.com/mcp
